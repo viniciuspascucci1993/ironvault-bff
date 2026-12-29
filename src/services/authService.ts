@@ -19,8 +19,10 @@ export const authService = {
     return response.data
   },
 
-  register: async (email: string, password: string, role: string, source?: string) => {
-    const response = await authClient.post('/api/auth/register', { email, password, role, source } )
+  register: async (email: string, password: string, role: string, source?: string, authorization?: string) => {
+    const response = await authClient.post('/api/auth/register', { email, password, role, source }, {
+      headers: authorization ? { Authorization: authorization } : {}
+    })
     return response.data
   },
 
