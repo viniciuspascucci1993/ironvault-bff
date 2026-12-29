@@ -39,7 +39,7 @@ export async function authRoutes(fastify: FastifyInstance) {
         };
 
       try {
-        const data = await authService.register(email, password, role, source);
+        const data = await authService.register(email, password, role, source, request.headers.authorization);
         // Se vier da landing, cria o perfil no merchants
         if (source === "landing" && data.userId && businessName) {
           try {
