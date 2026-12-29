@@ -22,6 +22,7 @@ if(!jwtSecret) {
 
 const fastfy = Fastify({
   logger: true,
+  trustProxy: (_address, hop) => hop < 1, // confia só no proxy logo à frente
 });
 
 fastfy.register(jwt, {

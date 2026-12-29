@@ -10,7 +10,7 @@ export async function authRoutes(fastify: FastifyInstance) {
         email: string;
         password: string;
       };
-      const ip = (request.headers["x-forwarded-for"] as string) || request.ip;
+      const ip = request.ip;
       const userAgent = request.headers["user-agent"] || "";
 
       try {
@@ -130,7 +130,7 @@ export async function authRoutes(fastify: FastifyInstance) {
         return reply.send({ message: "Senha alterada com sucesso" });
       } catch (err: any) {
         return reply
-          .status(err.response?.data || 500)
+          .status(err.response?.status || 500)
           .send(err.response?.data || { message: "Internal server error" });
       }
     },
