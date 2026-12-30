@@ -20,6 +20,10 @@ if(!jwtSecret) {
 	throw new Error("JWT_SECRET não definido: o BFF não sobe sem ele.");
 }
 
+if(!process.env.INTERNAL_API_KEY) {
+  throw new Error("INTERNAL_API_KEY não definida: o BFF não fala com os serviços internos sem ela.");
+}
+
 const fastfy = Fastify({
   logger: true,
   trustProxy: (_address, hop) => hop < 1, // confia só no proxy logo à frente
