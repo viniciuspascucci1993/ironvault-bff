@@ -19,4 +19,34 @@ export async function merchantsRoutes(fastify: FastifyInstance) {
       return reply.status(err.response?.status || 500).send(err.response?.data || { message: 'Internal server error' })
     }
   })
+
+    // O lojista vem sempre do token de login: ninguém consegue conectar a conta de outro
+  fastify.get('/merchants/mercadopago/status', { preHandler: [(fastify as any).authenticate] }, async (request: FastifyRequest, reply: FastifyReply) => {
+    const { merchantId } = (request as any).user
+    if (!merchantId) {
+      return reply.send({ connected: false, connectedAt: null, hasMerchant: false })
+    }
+
+    try {
+      const status = await merchantService.getMercadoPagoStatus(merchantId)
+      return reply.send({ ...status, hasMerchant: true })
+    } catch (err: any) {
+      request.log.error(`Mercado Pago status failed: ${err.message}`)
+      return reply.status(502).send({ message: 'Não foi possível consultar a conexão agora' })
+    }
+  })
+
+  fastify.post('/merchants/mercadopago/connect', { preHandler: [(fastify as any).authenticate] }, async (request: FastifyRequest, reply: FastifyReply) => {
+    const { merchantId } = (request as any).user
+    if (!merchantId) {
+      return reply.status(409).send({ message: 'Complete o perfil da loja antes de conectar' })
+    }
+
+    try {
+      return reply.send(await merchantService.getMercadoPagoAuthorizationUrl(merchantId))
+    } catch (err: any) {
+      request.log.error(`Mercado Pago connect failed: ${err.message}`)
+      return reply.status(502).send({ message: 'Não foi possível iniciar a conexão agora' })
+    }
+  })
 }

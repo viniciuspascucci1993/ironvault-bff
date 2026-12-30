@@ -22,5 +22,21 @@ export const merchantService = {
       headers: { 'X-User-Id': userId }
     })
     return response.data
+  },
+
+  getMercadoPagoStatus: async (merchantId: string) => {
+      const response = 
+        await merchantsClient.get(`/api/internal/merchants/${merchantId}/mercadopago/status`, {
+        headers: { 'X-Internal-Key':  process.env.INTERNAL_API_KEY }
+    })
+    return response.data
+  },
+
+  getMercadoPagoAuthorizationUrl: async (merchantId: string) => { 
+      const response = 
+        await merchantsClient.get(`/api/merchants/mercadopago/authorize-url/${merchantId}`, {
+        headers: { 'X-Internal-Key':  process.env.INTERNAL_API_KEY }
+    })
+    return response.data
   }
 }
